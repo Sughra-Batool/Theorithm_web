@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theorithm · Partner requirements questionnaire</title>
+<script src="../script/query.js" defer></script>
+<link rel="stylesheet" href="../css/query.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <h1>Theorithm partner requirements</h1>
+    <p>Share your operational challenge and constraints — we use this to align research and validation efforts.</p>
+    <p class="meta">11 questions, a document upload and a short declaration. About 10 minutes.</p>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="rail" aria-label="Form progress">
+    <div class="progress"><i id="bar"></i></div>
+    <p class="rail-count" id="count" aria-live="polite">0 of 0 answered</p>
+    <nav>
+      <a href="#s1">Challenge &amp; context <b data-c="s1"></b></a>
+      <a href="#s2">Data &amp; constraints <b data-c="s2"></b></a>
+      <a href="#s3">Outcomes &amp; validation <b data-c="s3"></b></a>
+      <a href="#s4">Supporting documents <b data-c="s4"></b></a>
+      <a href="#s5">Declaration <b data-c="s5"></b></a>
+    </nav>
+  </aside>
+
+  <main>
+  <form id="partnerQuestionnaire" action="https://theorithm-form-handler.tariqaavan.workers.dev" method="POST" enctype="multipart/form-data">
+    <div class="thrm-hp" aria-hidden="true">
+  <label for="website">Leave this field empty</label>
+  <input
+    type="text"
+    id="website"
+    name="website"
+    tabindex="-1"
+    autocomplete="off"
+  >
+</div>
+
+    <!-- SECTION 1 (gray) -->
+    <section class="section-block section-1" id="s1">
+      <div class="section-header"><span class="section-number">1</span><h2 class="section-title">Challenge &amp; current context</h2></div>
+      <div class="form-grid">
+        <div class="field-group" data-q>
+          <label for="challenge">1. What operational challenge or opportunity are you addressing?</label>
+          <textarea id="challenge" name="challenge" rows="2" placeholder="e.g., predictive maintenance for rotating equipment, adaptive control in dynamic environments, automated hypothesis generation from experimental logs …"></textarea>
+        </div>
+        <div class="field-group" data-q>
+          <label for="affectedProcesses">2. Which business processes or teams are affected?</label>
+          <input type="text" id="affectedProcesses" name="affectedProcesses" placeholder="e.g., manufacturing line 4, R&amp;D discovery team, supply chain planning">
+        </div>
+        <fieldset class="field-group" data-q>
+          <legend>3. How is this handled today?</legend>
+          <div class="radio-group">
+            <label class="chip radio-item"><input type="radio" name="currentApproach" value="manual">Manual / expert‑driven</label>
+            <label class="chip radio-item"><input type="radio" name="currentApproach" value="classical_software">Classical software / rules</label>
+            <label class="chip radio-item"><input type="radio" name="currentApproach" value="ml">Machine learning / AI</label>
+            <label class="chip radio-item"><input type="radio" name="currentApproach" value="other">Other</label>
+          </div>
+          <input type="text" class="extra" id="currentApproachDetail" name="currentApproachDetail" placeholder="Optional: brief detail or limitation of current approach" aria-label="Detail on current approach">
+        </fieldset>
+        <fieldset class="field-group" data-q>
+          <legend>4. Which research area(s) from Theorithm’s taxonomy are relevant?</legend>
+          <div class="checkbox-grid">
+            <label class="chip checkbox-item"><input type="checkbox" name="researchArea" value="continual_learning">Continual Learning &amp; Adaptive Intelligence</label>
+            <label class="chip checkbox-item"><input type="checkbox" name="researchArea" value="world_models">World Models &amp; Predictive Simulation</label>
+            <label class="chip checkbox-item"><input type="checkbox" name="researchArea" value="automated_discovery">Automated Scientific Discovery</label>
+            <label class="chip checkbox-item"><input type="checkbox" name="researchArea" value="other">Other / cross‑cutting</label>
+          </div>
+          <input type="text" class="extra" id="researchAreaOther" name="researchAreaOther" placeholder="If other, specify" aria-label="Other research area">
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- SECTION 2 (white) -->
+    <section class="section-block section-2" id="s2">
+      <div class="section-header"><span class="section-number">2</span><h2 class="section-title">Data, systems &amp; constraints</h2></div>
+      <div class="form-grid">
+        <fieldset class="field-group" data-q>
+          <legend>5. What data is available for this challenge?</legend>
+          <div class="checkbox-grid">
+            <label class="chip checkbox-item"><input type="checkbox" name="dataType" value="tabular">Tabular / structured</label>
+            <label class="chip checkbox-item"><input type="checkbox" name="dataType" value="time_series">Time series / sensor</label>
+            <label class="chip checkbox-item"><input type="checkbox" name="dataType" value="text">Text / documents</label>
+            <label class="chip checkbox-item"><input type="checkbox" name="dataType" value="images">Images / video</label>
+            <label class="chip checkbox-item"><input type="checkbox" name="dataType" value="simulation">Simulation output</label>
+            <label class="chip checkbox-item"><input type="checkbox" name="dataType" value="other">Other</label>
+          </div>
+          <textarea class="extra" id="dataDescription" name="dataDescription" rows="2" aria-label="Data description" placeholder="Briefly describe data size, frequency, labelling, or known limitations (e.g., 2 years of 1‑min sensor data, sparse labels)."></textarea>
+        </fieldset>
+        <div class="field-group" data-q>
+          <label for="techEnvironment">6. What is your current technical environment?</label>
+          <input type="text" id="techEnvironment" name="techEnvironment" placeholder="e.g., on‑prem GPU cluster, cloud (AWS), hybrid, edge devices, legacy SCADA …">
+        </div>
+        <div class="field-group" data-q>
+          <label for="securityConstraints">7. Security, governance, or deployment constraints?</label>
+          <textarea id="securityConstraints" name="securityConstraints" rows="2" placeholder="e.g., data residency, zero‑trust, air‑gapped, audit logging, IAM policies, encryption requirements …"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 (gray) -->
+    <section class="section-block section-3" id="s3">
+      <div class="section-header"><span class="section-number">3</span><h2 class="section-title">Desired outcomes &amp; validation</h2></div>
+      <div class="form-grid">
+        <div class="field-group" data-q>
+          <label for="desiredOutcomes">8. What outcomes do you expect? (e.g., improved prediction accuracy, reduced downtime, faster hypothesis testing)</label>
+          <textarea id="desiredOutcomes" name="desiredOutcomes" rows="2" placeholder="Be as specific as possible—quantify if known."></textarea>
+        </div>
+        <div class="field-group" data-q>
+          <label for="successMeasures">9. How would you measure success or validate the solution?</label>
+          <textarea id="successMeasures" name="successMeasures" rows="2" placeholder="e.g., RMSE below X, 20% reduction in false positives, expert review of generated hypotheses, simulation fidelity thresholds …"></textarea>
+        </div>
+        <div class="field-group" data-q>
+          <label for="timeline">10. Expected timeline for first validation?</label>
+          <select id="timeline" name="timeline">
+            <option value="">— Select —</option>
+            <option value="lt_3_months">Less than 3 months</option>
+            <option value="3_6_months">3–6 months</option>
+            <option value="6_12_months">6–12 months</option>
+            <option value="gt_12_months">More than 12 months</option>
+            <option value="flexible">Flexible / to be defined</option>
+          </select>
+        </div>
+        <div class="field-group" data-q>
+          <label for="preferredTech">11. Preferred technologies or platforms <span class="optional-flag">(optional)</span></label>
+          <input type="text" id="preferredTech" name="preferredTech" placeholder="e.g., specific ML frameworks, databases, orchestration tools — no requirement to use Theorithm’s stack.">
+          <div class="hint">We’ll consider your preferences; the listed stack is not mandatory.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 (white): Supporting documents -->
+    <section class="section-block section-4" id="s4">
+      <div class="section-header"><span class="section-number">4</span><h2 class="section-title">Supporting documents</h2></div>
+      <div class="form-grid">
+        <div class="field-group" data-q>
+          <p class="hint">Attach anything that helps us understand your setup, such as data dictionaries, architecture diagrams, governance policies or prior validation reports. <span class="optional-flag">(optional)</span></p>
+          <label class="file-dropzone" for="supportingDocuments" id="dropzone">
+            <input type="file" id="supportingDocuments" name="supportingDocuments[]" multiple accept=".pdf,.docx,.xlsx,.csv,.png,.jpg,.jpeg" aria-describedby="docTypes">
+            <span class="dz-title">Choose files or drop them here</span>
+            <span class="dz-sub">You can select several files at once</span>
+          </label>
+          <div class="hint" id="docTypes">PDF, DOCX, XLSX, CSV, PNG, JPG — max 25 MB per file</div>
+          <ul class="file-list" id="fileList" aria-live="polite"></ul>
+        </div>
+        <div class="field-group">
+          <label for="supportingDocumentsNotes">What the files cover, or links to hosted documents <span class="optional-flag">(optional)</span></label>
+          <textarea id="supportingDocumentsNotes" name="supportingDocumentsNotes" rows="2" placeholder="Describe what each attachment covers, or paste secure links to externally hosted documents."></textarea>
+        </div>
+        <div class="checkbox-grid">
+          <label class="chip checkbox-item"><input type="checkbox" id="documentSharingConsent" name="documentSharingConsent" value="yes">I have authority to share the attached documents</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 (gray): Declaration -->
+    <section class="section-block section-5" id="s5">
+      <div class="section-header"><span class="section-number">5</span><h2 class="section-title">Declaration</h2></div>
+      <p class="declaration-statement">I certify that the information provided is true, complete, and accurate, and I am authorized to submit it on behalf of the investor.</p>
+      <div class="declaration-grid">
+        <div class="field-group full" data-q>
+          <label for="email">Email Address <span class="required-flag">* (required)</span></label>
+          <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@company.com">
+          <div class="hint">Please use a valid domain email address.</div>
+        </div>
+
+        <div class="field-group" data-q>
+          <label for="declarationName">Name <span class="required-flag">* (required)</span></label>
+          <input type="text" id="declarationName" name="declarationName" required autocomplete="name">
+        </div>
+        <div class="field-group" data-q>
+          <label for="declarationTitle">Title <span class="required-flag">* (required)</span></label>
+          <input type="text" id="declarationTitle" name="declarationTitle" required autocomplete="organization-title">
+        </div>
+        <div class="field-group" data-q>
+          <label for="declarationCompany">Company <span class="required-flag">* (required)</span></label>
+          <input type="text" id="declarationCompany" name="declarationCompany" required autocomplete="organization">
+        </div>
+        <div class="field-group" data-q>
+          <label for="declarationDate">Date <span class="required-flag">* (required)</span></label>
+          <input type="date" id="declarationDate" name="declarationDate" required>
+        </div>
+        <div class="field-group full" data-q>
+          <label for="declarationSignature">Signature <span class="required-flag">* (required)</span></label>
+          <input type="text" id="declarationSignature" name="declarationSignature" required placeholder="Type your full name as signature">
+          <div class="hint">A typed name constitutes an electronic signature.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+    <!-- ADD THIS -->
+      <div class="cf-turnstile"
+           data-sitekey="0x4AAAAAAGWxY0pAYVfu6Yqd"
+           data-action="contact_form"
+           data-callback="onContactTurnstileSuccess"
+           data-error-callback="onContactTurnstileError"
+           data-expired-callback="onContactTurnstileExpired"
+           data-refresh-expired="auto"
+           data-retry="auto"
+           data-size="flexible"></div>
+    <div class="actions">
+      <button type="reset" class="secondary">Clear form</button>
+      <button type="submit" class="primary">Submit requirements</button>
+    </div>
+    <p class="footnote">Fields without “(optional)” are helpful but not strictly required. The declaration fields are required.</p>
+    <p class="footnote">By submitting this enquiry, you acknowledge our 
+      <a href="/legal" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
+    
+    <div class="less-info-box">
+    <p>If you are unable to complete the form at this time, you may submit a brief enquiry through CONTACT THEORITHM for further assistance</p>
+    <a href="../index.html?open=contact" class="contact-us-btn">CONTACT THEORITHM</a>
+  </div>
+  </form>
+  </main>
+</div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</body>
+</html>

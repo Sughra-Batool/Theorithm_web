@@ -1,377 +1,445 @@
-document.addEventListener('DOMContentLoaded', () => {
-  // --- 1. RESTORE PATH FROM 404 REDIRECT & SCROLL TO SECTION ---
-  const redirectPath = sessionStorage.getItem('redirectPath');
-  if (redirectPath) {
-    window.history.replaceState(null, '', redirectPath);
-    sessionStorage.removeItem('redirectPath');
-  }
+document.addEventListener('DOMContentLoaded', function () {
+        'use strict';
 
-  const urlToSectionMap = {
-    '/home': 'thrm-roadmap',
-    '/research': 'thrm-research',
-    '/technology': 'thrm-tech',
-    '/human-excellence': 'thrm-human',
-    '/assurance-native': 'thrm-p04',
-    '/learning': 'thrm-p01',
-    '/quantum-computing': 'thrm-p05',
-    '/photonic-computing': 'thrm-p07',
-    '/faq': 'thrm-faq',
-    '/contact-us': 'thrm-contact',
-    '/legal': 'thrm-legal'
-  };
+        var root = document.querySelector('.thrm');
+        var header = document.querySelector('.thrm-header');
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        var supportsIO = ('IntersectionObserver' in window);
 
-  const currentPath = window.location.pathname;
-  if (urlToSectionMap[currentPath]) {
-    const targetId = urlToSectionMap[currentPath];
-    const targetElement = document.getElementById(targetId);
-    if (targetElement) {
-      setTimeout(() => {
-        targetElement.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    }
-  }
-
-  // --- 2. CORE SITE ANIMATIONS & INTERACTIONS ---
-  (function () {
-    'use strict';
-
-    var root = document.querySelector('.thrm');
-    if (!root) { return; }
-
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var fine   = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    var supportsIO = ('IntersectionObserver' in window);
-
-    // Footer Year
-    var yearEl = document.getElementById('thrm-year');
-    if (yearEl) { yearEl.textContent = new Date().getFullYear(); }
-
-    // Entrance Choreography
-    var revealEls = Array.prototype.slice.call(root.querySelectorAll('[data-reveal]'));
-    if (reduce || !supportsIO) {
-      revealEls.forEach(function (el) {
-        el.classList.add('is-in');
-        el.removeAttribute('data-reveal');
-      });
-    } else {
-      var revealIO = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-in');
-            revealIO.unobserve(entry.target);
-          }
-        });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-      revealEls.forEach(function (el) { revealIO.observe(el); });
-      root.addEventListener('animationend', function (event) {
-        if (event.animationName === 'thrm-rise') {
-          event.target.removeAttribute('data-reveal');
+        /* ------------------------------------------------------------------
+           1. SHARED HELPERS
+           ------------------------------------------------------------------ */
+        function safeStorage(action, key, value) {
+          try {
+            if (action === 'get') { return window.sessionStorage.getItem(key); }
+            if (action === 'remove') { window.sessionStorage.removeItem(key); }
+          } catch (err) { /* storage unavailable: ignore */ }
+          return null;
         }
-      });
-    }
 
-    // Methodology Rail
-    var rail = root.querySelector('.thrm-rail');
-    if (rail) {
-      if (reduce || !supportsIO) {
-        rail.classList.add('is-in');
-      } else {
-        var railIO = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
+        function pushPath(path) {
+          if (!path) { return; }
+          try { window.history.pushState({ path: path }, '', path); }
+          catch (err) { /* file:// or sandboxed frames reject pushState */ }
+        }
+
+        function replacePath(path) {
+          try { window.history.replaceState(null, '', path); }
+          catch (err) { /* ignore */ }
+        }
+
+        function goTo(target) {
+          if (!target) { return; }
+          target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+          if (!target.hasAttribute('tabindex')) { target.setAttribute('tabindex', '-1'); }
+          try { target.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+        }
+
+        /* ------------------------------------------------------------------
+           2. RESTORE PATH FROM 404 REDIRECT AND SCROLL TO SECTION
+           ------------------------------------------------------------------ */
+        /*var redirectPath = safeStorage('get', 'redirectPath');
+        if (redirectPath) {
+          replacePath(redirectPath);
+          safeStorage('remove', 'redirectPath');
+        }*/
+
+        var urlToSectionMap = {
+          '/home': 'thrm-roadmap',
+          '/research': 'thrm-research',
+          '/technology': 'thrm-tech',
+          '/assurance': 'thrm-assurance',
+          '/human-excellence': 'thrm-human',
+          '/learning': 'thrm-p01',
+          '/world-models': 'thrm-p02',
+          '/scientific-discovery': 'thrm-p03',
+          '/decision-systems': 'thrm-p04',
+          '/faq': 'thrm-faq',
+          '/contact-us': 'thrm-contact',
+          '/legal': 'thrm-legal',
+          '/intellitecture': 'thrm-intel',
+          '/emerging-technology': 'thrm-emerging'
+        };
+
+        var currentPath = window.location.pathname;
+        if (urlToSectionMap[currentPath]) {
+          var initialTarget = document.getElementById(urlToSectionMap[currentPath]);
+          if (initialTarget) {
+            window.setTimeout(function () {
+              initialTarget.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+            }, 100);
+          }
+        }
+
+        /* ------------------------------------------------------------------
+           3. CORE SITE ANIMATIONS AND INTERACTIONS
+           ------------------------------------------------------------------ */
+        if (root) {
+          // Footer year
+          var yearEl = document.getElementById('thrm-year');
+          if (yearEl) { yearEl.textContent = new Date().getFullYear(); }
+
+          // Entrance choreography (covers every section, including the integrated ones)
+          var revealEls = Array.prototype.slice.call(root.querySelectorAll('[data-reveal]'));
+          if (reduce || !supportsIO) {
+            revealEls.forEach(function (el) {
+              el.classList.add('is-in');
+              el.removeAttribute('data-reveal');
+            });
+          } else {
+            var revealIO = new IntersectionObserver(function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-in');
+                  revealIO.unobserve(entry.target);
+                }
+              });
+            }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+            revealEls.forEach(function (el) { revealIO.observe(el); });
+            root.addEventListener('animationend', function (event) {
+              if (event.animationName === 'thrm-rise') {
+                event.target.removeAttribute('data-reveal');
+              }
+            });
+          }
+
+          // Human Excellence capability rail
+          var rails = Array.prototype.slice.call(root.querySelectorAll('.thrm-human2__rail'));
+          rails.forEach(function (rail) {
+            if (reduce || !supportsIO) {
               rail.classList.add('is-in');
-              railIO.disconnect();
+              return;
+            }
+            var railIO = new IntersectionObserver(function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  rail.classList.add('is-in');
+                  railIO.disconnect();
+                }
+              });
+            }, { threshold: 0.3 });
+            railIO.observe(rail);
+          });
+
+          // Research road map accordions
+          var cards = Array.prototype.slice.call(root.querySelectorAll('.thrm-card'));
+          cards.forEach(function (card) {
+            var btn = card.querySelector('.thrm-card__toggle');
+            var panel = card.querySelector('.thrm-card__panel');
+            if (!btn || !panel) { return; }
+            if ('inert' in HTMLElement.prototype) { panel.inert = true; }
+            btn.addEventListener('click', function () {
+              var isOpen = card.classList.toggle('is-open');
+              btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+              if ('inert' in HTMLElement.prototype) { panel.inert = !isOpen; }
+            });
+          });
+
+          // Hover physics
+          if (fine && !reduce) {
+            Array.prototype.slice.call(root.querySelectorAll('.thrm-card, .thrm-layer')).forEach(function (card) {
+              var raf = 0;
+              var mx = 0, my = 0;
+              card.addEventListener('pointermove', function (event) {
+                var rect = card.getBoundingClientRect();
+                if (!rect.width || !rect.height) { return; }
+                mx = event.clientX - rect.left;
+                my = event.clientY - rect.top;
+                card.style.setProperty('--mx', mx + 'px');
+                card.style.setProperty('--my', my + 'px');
+                if (!raf) {
+                  raf = window.requestAnimationFrame(function () {
+                    raf = 0;
+                    var rx = ((my / rect.height) - 0.5) * -2.0;
+                    var ry = ((mx / rect.width) - 0.5) * 2.0;
+                    card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+                    card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+                  });
+                }
+              }, { passive: true });
+              card.addEventListener('pointerleave', function () {
+                card.style.setProperty('--rx', '0deg');
+                card.style.setProperty('--ry', '0deg');
+              });
+            });
+          }
+        }
+
+        /* ------------------------------------------------------------------
+           4. EMERGING TECHNOLOGY EVALUATION: TABS AND RESEARCH FRONTIERS
+           ------------------------------------------------------------------ */
+        var ete = document.querySelector('.thrm-ete');
+        if (ete) {
+          var tablist = ete.querySelector('[role="tablist"]');
+          if (tablist) {
+            var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+            var activate = function (tab) {
+              tabs.forEach(function (t) {
+                var on = t === tab;
+                t.setAttribute('aria-selected', on ? 'true' : 'false');
+                t.setAttribute('tabindex', on ? '0' : '-1');
+                t.classList.toggle('is-active', on);
+                var panel = document.getElementById(t.getAttribute('aria-controls'));
+                if (panel) {
+                  panel.hidden = !on;
+                  panel.classList.toggle('is-active', on);
+                }
+              });
+            };
+            tabs.forEach(function (tab, i) {
+              tab.addEventListener('click', function () { activate(tab); });
+              tab.addEventListener('keydown', function (e) {
+                var k = e.key, n = null;
+                if (k === 'ArrowRight' || k === 'ArrowDown') { n = tabs[(i + 1) % tabs.length]; }
+                else if (k === 'ArrowLeft' || k === 'ArrowUp') { n = tabs[(i - 1 + tabs.length) % tabs.length]; }
+                else if (k === 'Home') { n = tabs[0]; }
+                else if (k === 'End') { n = tabs[tabs.length - 1]; }
+                if (n) { e.preventDefault(); n.focus(); activate(n); }
+              });
+            });
+          }
+
+          Array.prototype.forEach.call(ete.querySelectorAll('.thrm-ete__acc-q'), function (btn) {
+            btn.addEventListener('click', function () {
+              var item = btn.closest('.thrm-ete__acc-item');
+              if (!item) { return; }
+              var isOpen = btn.getAttribute('aria-expanded') === 'true';
+              btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+              item.classList.toggle('is-open', !isOpen);
+            });
+          });
+        }
+
+        /* ------------------------------------------------------------------
+           5. HEADER: MOBILE MENU, STICKY STATE, ACTIVE SECTION
+           ------------------------------------------------------------------ */
+        var mobileMenu = document.getElementById('thrm-header-mobile');
+        var mobileToggle = header ? header.querySelector('.thrm-header__toggle') : null;
+
+        function setMenuOpen(open) {
+          if (!mobileMenu || !mobileToggle) { return; }
+          mobileMenu.classList.toggle('is-open', open);
+          mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          mobileToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        }
+
+        if (header && mobileMenu && mobileToggle) {
+          mobileToggle.addEventListener('click', function () {
+            setMenuOpen(!mobileMenu.classList.contains('is-open'));
+          });
+          document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && mobileMenu.classList.contains('is-open')) {
+              setMenuOpen(false);
+              mobileToggle.focus();
             }
           });
-        }, { threshold: 0.35 });
-        railIO.observe(rail);
-      }
-    }
+          document.addEventListener('click', function (event) {
+            if (!mobileMenu.classList.contains('is-open')) { return; }
+            if (header.contains(event.target)) { return; }
+            setMenuOpen(false);
+          });
+        }
 
-    // Road Map Accordions
-    var cards = Array.prototype.slice.call(root.querySelectorAll('.thrm-card'));
-    cards.forEach(function (card) {
-      var btn   = card.querySelector('.thrm-card__toggle');
-      var panel = card.querySelector('.thrm-card__panel');
-      if (!btn || !panel) { return; }
-      if ('inert' in HTMLElement.prototype) { panel.inert = true; }
-      btn.addEventListener('click', function () {
-        var isOpen = card.classList.toggle('is-open');
-        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        if ('inert' in HTMLElement.prototype) { panel.inert = !isOpen; }
-      });
-    });
+        if (header) {
+          var onScroll = function () {
+            header.classList.toggle('thrm-header--scrolled', window.scrollY > 10);
+          };
+          window.addEventListener('scroll', onScroll, { passive: true });
+          onScroll();
+        }
 
-    // Hover Physics
-    if (fine && !reduce) {
-      var physics = Array.prototype.slice.call(root.querySelectorAll('.thrm-card, .thrm-layer, .thrm-module'));
-      physics.forEach(function (card) {
-        var raf = 0;
-        var mx = 0, my = 0;
-        card.addEventListener('pointermove', function (event) {
-          var rect = card.getBoundingClientRect();
-          if (!rect.width || !rect.height) { return; }
-          mx = event.clientX - rect.left;
-          my = event.clientY - rect.top;
-          card.style.setProperty('--mx', mx + 'px');
-          card.style.setProperty('--my', my + 'px');
-          if (!raf) {
-            raf = window.requestAnimationFrame(function () {
-              raf = 0;
-              var rx = ((my / rect.height) - 0.5) * -2.0;
-              var ry = ((mx / rect.width)  - 0.5) *  2.0;
-              card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
-              card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+        // Active navigation state: the section crossing 40% of the viewport decides
+        var navLinksAll = Array.prototype.slice.call(document.querySelectorAll('.thrm-header__menu a, .thrm-header__mobile a'));
+        var groupSections = Array.prototype.slice.call(document.querySelectorAll('main > section[data-nav-group]'));
+        var groupForLink = {
+          '#thrm-research': 'research',
+          '#thrm-tech': 'tech',
+          '#thrm-assurance': 'assurance',
+          '#thrm-human': 'human'
+        };
+        var navTicking = false;
+        function updateActiveNav() {
+          navTicking = false;
+          var line = window.innerHeight * 0.4;
+          var active = '';
+          groupSections.forEach(function (section) {
+            var rect = section.getBoundingClientRect();
+            if (rect.top <= line && rect.bottom > line) {
+              active = section.getAttribute('data-nav-group') || '';
+            }
+          });
+          navLinksAll.forEach(function (link) {
+            var isActive = !!active && groupForLink[link.getAttribute('href')] === active;
+            if (isActive) { link.setAttribute('aria-current', 'true'); }
+            else { link.removeAttribute('aria-current'); }
+          });
+        }
+        function requestNavUpdate() {
+          if (!navTicking) {
+            navTicking = true;
+            window.requestAnimationFrame(updateActiveNav);
+          }
+        }
+        window.addEventListener('scroll', requestNavUpdate, { passive: true });
+        window.addEventListener('resize', requestNavUpdate);
+        updateActiveNav();
+
+        /* ------------------------------------------------------------------
+           6. CONTACT FORM OVERLAY
+           ------------------------------------------------------------------ */
+        var overlay = document.getElementById('thrm-contact-overlay');
+        var formSection = document.getElementById('thrm-form-section');
+        var thankYouSection = document.getElementById('thrm-thankyou-section');
+        var contactForm = document.getElementById('thrm-contact-form');
+        var formStatus = document.getElementById('thrm-form-status');
+        var lastTrigger = null;
+
+        if (header && overlay) {
+          var updateHeaderHeight = function () {
+            document.documentElement.style.setProperty('--thrm-header-height', header.offsetHeight + 'px');
+          };
+          updateHeaderHeight();
+          window.addEventListener('resize', updateHeaderHeight);
+        }
+
+        function openOverlay(trigger) {
+          if (!overlay) { return; }
+          lastTrigger = trigger || null;
+          if (contactForm) { contactForm.reset(); }
+          if (formStatus) { formStatus.hidden = true; formStatus.textContent = ''; }
+          if (formSection) { formSection.hidden = false; }
+          if (thankYouSection) { thankYouSection.hidden = true; }
+          overlay.hidden = false;
+          document.body.style.overflow = 'hidden';
+          var firstField = document.getElementById('thrm-company');
+          if (firstField) { firstField.focus(); }
+        }
+
+        function closeOverlay() {
+          if (!overlay || overlay.hidden) { return; }
+          overlay.hidden = true;
+          document.body.style.overflow = '';
+          if (lastTrigger && document.contains(lastTrigger)) {
+            try { lastTrigger.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+          }
+          lastTrigger = null;
+        }
+
+        if (overlay) {
+          Array.prototype.forEach.call(
+            document.querySelectorAll('a[href="#thrm-contact"], a[href="https://www.theorithm.com/contact"]'),
+            function (btn) {
+              btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                openOverlay(btn);
+              });
+            }
+          );
+
+          Array.prototype.forEach.call(document.querySelectorAll('.js-close-form'), function (btn) {
+            btn.addEventListener('click', closeOverlay);
+          });
+
+          overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) { closeOverlay(); }
+          });
+
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !overlay.hidden) { closeOverlay(); }
+          });
+
+          if (header) {
+            Array.prototype.forEach.call(header.querySelectorAll('a'), function (link) {
+              link.addEventListener('click', closeOverlay);
             });
           }
-        }, { passive: true });
-        card.addEventListener('pointerleave', function () {
-          card.style.setProperty('--rx', '0deg');
-          card.style.setProperty('--ry', '0deg');
-        });
-      });
-    }
+        }
 
-    // Chip Linkage
-    var chips = Array.prototype.slice.call(root.querySelectorAll('.thrm-chip'));
-    chips.forEach(function (chip) {
-      var targetId = chip.getAttribute('data-target');
-      var target = targetId ? document.getElementById(targetId) : null;
-      if (!target) { return; }
-      var on  = function () { target.classList.add('is-active'); };
-      var off = function () { target.classList.remove('is-active'); };
-      chip.addEventListener('mouseenter', on);
-      chip.addEventListener('mouseleave', off);
-      chip.addEventListener('focus', on);
-      chip.addEventListener('blur', off);
-    });
+        // Auto-open the contact overlay when arriving via ?open=contact
+        if (overlay) {
+          var openParam = new URLSearchParams(window.location.search).get('open');
+          var isContactPath = window.location.pathname === '/contact-us' || window.location.pathname === '/contact-us/';
+          if (openParam === 'contact' || isContactPath) {
+            var cleanPath = window.location.pathname + window.location.hash;
+            if (openParam === 'contact') {
+              try { window.history.replaceState(null, '', cleanPath); } catch (err) { }
+            }
+            openOverlay(null);
+          }
+        }
 
-    // Active Sub-nav
-    if (supportsIO) {
-      if (chips.length && cards.length) {
-        var cardIO = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) { return; }
-            var id = entry.target.id;
-            chips.forEach(function (chip) {
-              chip.setAttribute('aria-current', chip.getAttribute('data-target') === id ? 'true' : 'false');
-            });
+        if (contactForm) {
+          contactForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // The form uses novalidate, so validation is handled here
+            if (!contactForm.checkValidity()) {
+              if (formStatus) {
+                formStatus.textContent = 'Please complete every field with valid details before submitting.';
+                formStatus.hidden = false;
+              }
+              contactForm.reportValidity();
+              return;
+            }
+            if (formStatus) { formStatus.hidden = true; }
           });
-        }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
-        cards.forEach(function (card) { cardIO.observe(card); });
-      }
+        }
 
-      var navLinks = Array.prototype.slice.call(root.querySelectorAll('.thrm-subnav__list a'));
-      if (navLinks.length) {
-        var navSections = navLinks.map(function (a) { return document.getElementById(a.getAttribute('data-target')); }).filter(Boolean);
-        var navIO = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) { return; }
-            var id = entry.target.id;
-            navLinks.forEach(function (a) {
-              a.setAttribute('aria-current', a.getAttribute('data-target') === id ? 'true' : 'false');
-            });
+        /* ------------------------------------------------------------------
+           7. SECTION LINKS (clean-URL paths with anchor fallback)
+           ------------------------------------------------------------------ */
+        Array.prototype.forEach.call(document.querySelectorAll('a[data-path]'), function (link) {
+          link.addEventListener('click', function (e) {
+            var targetId = link.getAttribute('href');
+            var cleanPath = link.getAttribute('data-path');
+
+            if (cleanPath === '/home' || targetId === '#' || targetId === '#thrm-roadmap') {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+              pushPath(cleanPath);
+              setMenuOpen(false);
+              return;
+            }
+
+            if (targetId && targetId.charAt(0) === '#' && targetId.length > 1) {
+              var targetElement = document.querySelector(targetId);
+              if (targetElement) {
+                e.preventDefault();
+                goTo(targetElement);
+                pushPath(cleanPath);
+              }
+              setMenuOpen(false);
+            }
           });
-        }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
-        navSections.forEach(function (s) { navIO.observe(s); });
-      }
-    }
-  })();
-
-  // --- 3. HEADER: MOBILE MENU TOGGLE ---
-  (function () {
-    'use strict';
-    var header     = document.querySelector('.thrm-header');
-    var toggle     = header ? header.querySelector('.thrm-header__toggle') : null;
-    var mobileMenu = header ? header.querySelector('.thrm-header__mobile') : null;
-    if (!header || !toggle || !mobileMenu) { return; }
-
-    function setOpen(open) {
-      mobileMenu.classList.toggle('is-open', open);
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    }
-
-    toggle.addEventListener('click', function () {
-      setOpen(!mobileMenu.classList.contains('is-open'));
-    });
-
-    Array.prototype.slice.call(mobileMenu.querySelectorAll('a')).forEach(function (link) {
-      link.addEventListener('click', function () { setOpen(false); });
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && mobileMenu.classList.contains('is-open')) {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-
-    document.addEventListener('click', function (event) {
-      if (!mobileMenu.classList.contains('is-open')) { return; }
-      if (header.contains(event.target)) { return; }
-      setOpen(false);
-    });
-  })();
-
-  // --- 4. STICKY HEADER SCROLL STATE ---
-  const header = document.querySelector('.thrm-header');
-  if (header) {
-    const handleScroll = () => {
-      if (window.scrollY > 10) {
-        header.classList.add('thrm-header--scrolled');
-      } else {
-        header.classList.remove('thrm-header--scrolled');
-      }
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-  }
-
-  // --- 5. CONTACT FORM OVERLAY ---
-  const overlay = document.getElementById('thrm-contact-overlay');
-  if (header && overlay) {
-    const updateHeaderHeight = () => {
-      document.documentElement.style.setProperty('--thrm-header-height', `${header.offsetHeight}px`);
-    };
-    updateHeaderHeight();
-    window.addEventListener('resize', updateHeaderHeight);
-  }
-
-  const triggerButtons = document.querySelectorAll('a[href="#thrm-contact"], a[href="https://www.theorithm.com/contact"]');
-  const formSection = document.getElementById('thrm-form-section');
-  const thankYouSection = document.getElementById('thrm-thankyou-section');
-  const contactForm = document.getElementById('thrm-contact-form');
-
-  if (triggerButtons.length > 0 && overlay) {
-    triggerButtons.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault(); 
-        if(contactForm) contactForm.reset();
-        if(formSection) formSection.hidden = false;
-        if(thankYouSection) thankYouSection.hidden = true;
-        overlay.hidden = false;
-        document.body.style.overflow = 'hidden'; 
-      });
-    });
-  }
-
-  const closeButtons = document.querySelectorAll('.js-close-form');
-  const closeOverlay = () => {
-    if (overlay) {
-      overlay.hidden = true;
-      document.body.style.overflow = ''; 
-    }
-  };
-
-  closeButtons.forEach(btn => btn.addEventListener('click', closeOverlay));
-  if (overlay) {
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closeOverlay();
-    });
-  }
-
-  const headerLinks = document.querySelectorAll('.thrm-header a');
-  headerLinks.forEach(link => {
-    link.addEventListener('click', closeOverlay);
-  });
-
-  if (contactForm) {
-    contactForm.addEventListener('submit', async (e) => {
-      e.preventDefault(); 
-      const scriptURL = 'https://script.google.com/macros/s/AKfycbx5RY9vQDjO5qpBkmbcTJ3H8yQqQ6oZslHtxzfzIv6lzUyEjyowEdm-ivL2SMm2QK4k/exec'; 
-      const formData = new FormData(contactForm);
-      const data = Object.fromEntries(formData.entries());
-      const isComplete = data.company && data.email && data.person && data.details && data.query;
-
-      try {
-        await fetch(scriptURL, {
-          method: 'POST',
-          mode: 'no-cors',
-          body: new URLSearchParams(data),
         });
 
-        if (isComplete) {
-          formSection.hidden = true;
-          thankYouSection.hidden = false;
-        } else {
-          closeOverlay();
-        }
-      } catch (error) {
-        console.error('Error submitting form:', error);
-      }
-    });
-  }
+        // Other in-page anchors (hero buttons, footer links) get the same scroll and focus behavior
+        Array.prototype.forEach.call(document.querySelectorAll('a[href^="#thrm-"]:not([data-path]):not([href="#thrm-contact"])'), function (link) {
+          link.addEventListener('click', function (e) {
+            var target = document.querySelector(link.getAttribute('href'));
+            if (target) { e.preventDefault(); goTo(target); }
+          });
+        });
 
-    // --- 6. CLEAN URL NAVIGATION LINKS ---
-  const navLinks = document.querySelectorAll('a[data-path]');
-  navLinks.forEach(link => {
-    link.addEventListener('click', function(e) {
-      const targetId = this.getAttribute('href');
-      const cleanPath = this.getAttribute('data-path');
-      
-      // 1. Handle the Logo / Home click (href="#" or href="#thrm-roadmap")
-      if (cleanPath === '/home' || targetId === '#' || targetId === '#thrm-roadmap') {
-        e.preventDefault(); 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        
-        if (cleanPath) {
-          window.history.pushState({ path: cleanPath }, '', cleanPath);
-        }
+        window.addEventListener('popstate', function () {
+          var path = window.location.pathname;
+          if (urlToSectionMap[path]) {
+            var target = document.getElementById(urlToSectionMap[path]);
+            if (target) { goTo(target); }
+          } else if (path === '/' || path === '') {
+            window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+          }
+        });
 
-        // Close mobile menu
-        const mobileMenu = document.getElementById('thrm-header-mobile');
-        const mobileToggle = document.querySelector('.thrm-header__toggle');
-        if (mobileMenu && mobileMenu.classList.contains('is-open')) {
-          mobileMenu.classList.remove('is-open');
-          if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
-        }
-        return; // Stop execution here for the logo
-      }
-
-      // 2. Handle all other section links
-      if (targetId && targetId.startsWith('#') && targetId !== '#') {
-        e.preventDefault(); 
-        
-        const targetElement = document.querySelector(targetId);
-        if (targetElement) {
-          targetElement.scrollIntoView({ behavior: 'smooth' });
-        }
-        
-        if (cleanPath) {
-          window.history.pushState({ path: cleanPath }, '', cleanPath);
-        }
-        
-        // Close mobile menu
-        const mobileMenu = document.getElementById('thrm-header-mobile');
-        const mobileToggle = document.querySelector('.thrm-header__toggle');
-        if (mobileMenu && mobileMenu.classList.contains('is-open')) {
-          mobileMenu.classList.remove('is-open');
-          if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
-        }
-      }
-    });
-  });
-
-  // --- 7. FAQ & LEGAL TOGGLES ---
-  // Master toggles (opens the main FAQ and Legal blocks)
-  const masterToggles = document.querySelectorAll('.thrm-faq__master-btn, .thrm-legal__master-toggle');
-  masterToggles.forEach(toggle => {
-    toggle.addEventListener('click', function(e) {
-      e.preventDefault(); 
-      const isExpanded = this.getAttribute('aria-expanded') === 'true';
-      this.setAttribute('aria-expanded', !isExpanded);
-    });
-  });
-
-  // Individual FAQ items (opens the specific questions inside FAQ)
-  const faqQuestions = document.querySelectorAll('.thrm-faq__q');
-  faqQuestions.forEach(btn => {
-    btn.addEventListener('click', function(e) {
-      e.preventDefault();
-      const isExpanded = this.getAttribute('aria-expanded') === 'true';
-      this.setAttribute('aria-expanded', !isExpanded);
-    });
-  });
-
-});
+        /* ------------------------------------------------------------------
+           8. FAQ AND LEGAL TOGGLES
+           ------------------------------------------------------------------ */
+        Array.prototype.forEach.call(document.querySelectorAll('.thrm-faq__master-btn, .thrm-legal__master-toggle, .thrm-faq__q'), function (toggle) {
+          toggle.addEventListener('click', function (e) {
+            e.preventDefault();
+            var isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+          });
+        });
+      });

@@ -1,15 +1,35 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Redirecting...</title>
+  <title>Redirecting…</title>
   <script>
-    // 1. Save the path the user was trying to access (e.g., "/technology")
-    sessionStorage.setItem('redirectPath', window.location.pathname);
-    // 2. Redirect them to the main index.html
-    window.location.replace('/'); 
+    (function () {
+      var path = window.location.pathname;
+      var search = window.location.search;
+      var hash = window.location.hash;
+
+      // Only handle paths that belong to our known sections.
+      // Everything else falls through to a real "not found" page.
+      var known = /^\/(home|research|technology|assurance|human-excellence|learning|world-models|scientific-discovery|decision-systems|faq|contact-us|legal)\/?$/;
+      if (known.test(path)) {
+        window.location.replace(
+          window.location.origin +
+          '/?p=' + encodeURIComponent(path + search + hash)
+        );
+      }
+      // 2. Partner route → dedicated page
+    if (path === '/partner' || path === '/partner/') {
+      window.location.replace(
+        window.location.origin + '/html/partner-requirements.html' + search + hash
+      );
+      return;
+    }
+    })();
   </script>
 </head>
 <body>
+  <h1>Page not found</h1>
+  <p>The page you are looking for does not exist. <a href="/">Return home</a>.</p>
 </body>
 </html>
