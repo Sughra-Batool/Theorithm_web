@@ -183,8 +183,9 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
 #partnerThankYou {
   display: none; 
+  align-items: center;
   text-align: center; 
-  padding: 60px 20px; 
+  padding: 60px 40px; 
   background: #fff; 
   border-radius: 12px; 
   box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
