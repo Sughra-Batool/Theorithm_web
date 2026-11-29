@@ -6,6 +6,12 @@
 <title>Theorithm · Partner requirements questionnaire</title>
 <script src="../script/query.js" defer></script>
 <link rel="stylesheet" href="../css/query.css">
+<script>
+  // Keep the URL clean if arriving via /partner
+  if (window.location.pathname === '/html/partner-requirements.html') {
+    window.history.replaceState(null, '', '/partner' + window.location.search + window.location.hash);
+  }
+</script>
 </head>
 <body>
 
