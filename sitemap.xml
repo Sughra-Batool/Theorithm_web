@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Recommended template. List ONLY canonical, indexable URLs that return HTTP 200.
-     The clean paths created by the page script (/research, /technology, /assurance, ...)
-     are not separate documents and must NOT be listed. Replace the URL with the verified canonical. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://www.theorithm.com/road-map</loc>
+    <loc>https://www.theorithm.com/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
   </url>
 </urlset>

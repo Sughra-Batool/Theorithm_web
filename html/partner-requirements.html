@@ -4,8 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Theorithm · Partner requirements questionnaire</title>
+<meta name="description" content="Share your operational challenge, data constraints and desired outcomes with Theorithm to align research and validation efforts. 11 questions, document upload and short declaration.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://www.theorithm.com/partner">
 <script src="../script/query.js" defer></script>
 <link rel="stylesheet" href="../css/query.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://www.theorithm.com/partner#webpage",
+      "url": "https://www.theorithm.com/partner",
+      "name": "Theorithm · Partner requirements questionnaire",
+      "description": "Share your operational challenge, data constraints and desired outcomes with Theorithm to align research and validation efforts. 11 questions, document upload and short declaration.",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://www.theorithm.com/#website" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.theorithm.com/partner#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.theorithm.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Partner Requirements", "item": "https://www.theorithm.com/partner" }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://www.theorithm.com/partner#sections",
+      "name": "Partner requirements questionnaire sections",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Challenge & current context" },
+        { "@type": "ListItem", "position": 2, "name": "Data, systems & constraints" },
+        { "@type": "ListItem", "position": 3, "name": "Desired outcomes & validation" },
+        { "@type": "ListItem", "position": 4, "name": "Supporting documents" },
+        { "@type": "ListItem", "position": 5, "name": "Declaration" }
+      ]
+    }
+  ]
+}
+</script>
 <script>
   // Keep the URL clean if arriving via /partner
   if (window.location.pathname === '/html/partner-requirements.html') {
@@ -72,7 +111,7 @@
           <input type="text" class="extra" id="currentApproachDetail" name="currentApproachDetail" placeholder="Optional: brief detail or limitation of current approach" aria-label="Detail on current approach">
         </fieldset>
         <fieldset class="field-group" data-q>
-          <legend>4. Which research area(s) from Theorithm’s taxonomy are relevant?</legend>
+          <legend>4. Which research area(s) from Theorithm's taxonomy are relevant?</legend>
           <div class="checkbox-grid">
             <label class="chip checkbox-item"><input type="checkbox" name="researchArea" value="continual_learning">Continual Learning &amp; Adaptive Intelligence</label>
             <label class="chip checkbox-item"><input type="checkbox" name="researchArea" value="world_models">World Models &amp; Predictive Simulation</label>
@@ -136,8 +175,8 @@
         </div>
         <div class="field-group" data-q>
           <label for="preferredTech">11. Preferred technologies or platforms <span class="optional-flag">(optional)</span></label>
-          <input type="text" id="preferredTech" name="preferredTech" placeholder="e.g., specific ML frameworks, databases, orchestration tools — no requirement to use Theorithm’s stack.">
-          <div class="hint">We’ll consider your preferences; the listed stack is not mandatory.</div>
+          <input type="text" id="preferredTech" name="preferredTech" placeholder="e.g., specific ML frameworks, databases, orchestration tools — no requirement to use Theorithm's stack.">
+          <div class="hint">We'll consider your preferences; the listed stack is not mandatory.</div>
         </div>
       </div>
     </section>

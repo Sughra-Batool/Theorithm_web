@@ -14,30 +14,19 @@
   font-display: swap;
   src: url('../fonts/michroma.woff2') format('woff2');
 }
-
 @font-face {
-  font-family: 'Bree Serif';
-  src: url('../fonts/BreeSerif-Regular.woff2') format('woff2'),
-       url('../fonts/BreeSerif-Regular.woff') format('woff');
-  font-weight: normal; font-style: normal; font-display: swap;
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/roboto.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Bree Serif';
-  src: url('../fonts/BreeSerif-Bold.woff2') format('woff2'),
-       url('../fonts/BreeSerif-Bold.woff') format('woff');
-  font-weight: bold; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'Bree Serif';
-  src: url('../fonts/BreeSerif-Italic.woff2') format('woff2'),
-       url('../fonts/BreeSerif-Italic.woff') format('woff');
-  font-weight: normal; font-style: italic; font-display: swap;
-}
-@font-face {
-  font-family: 'Bree Serif';
-  src: url('../fonts/BreeSerif-BoldItalic.woff2') format('woff2'),
-       url('../fonts/BreeSerif-BoldItalic.woff') format('woff');
-  font-weight: bold; font-style: italic; font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/BreeSerif-Regular.woff2') format('woff2');
 }
 
 .thrm{
@@ -363,7 +352,7 @@
 .thrm-research{
   position:relative;
   overflow:hidden;
-  background:var(--thrm-white);
+  background:#D1D5DB;
   padding:76px 0 88px;
   scroll-margin-top:24px;
 }

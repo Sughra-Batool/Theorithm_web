@@ -86,10 +86,14 @@
         const rail = document.querySelector('.rail');
         if (rail) rail.style.display = 'none';
         
-        // 2. Show the Thank You screen
+        // 2. NEW: Collapse the grid to a single column so the Thank You box isn't squished
+        const layout = document.querySelector('.layout');
+        if (layout) layout.style.gridTemplateColumns = '1fr';
+        
+        // 3. Show the Thank You screen (changed 'block' to 'flex')
         const thankYou = document.getElementById('partnerThankYou');
         if (thankYou) {
-          thankYou.style.display = 'block';
+          thankYou.style.display = 'flex'; 
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         
