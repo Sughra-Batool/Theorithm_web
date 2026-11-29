@@ -11,7 +11,7 @@
 
       // Only handle paths that belong to our known sections.
       // Everything else falls through to a real "not found" page.
-      var known = /^\/(home|research|technology|assurance|human-excellence|learning|world-models|scientific-discovery|decision-systems|faq|contact-us|legal)\/?$/;
+      /*var known = /^\/(home|research|technology|assurance|human-excellence|learning|world-models|scientific-discovery|decision-systems|faq|contact-us|legal)\/?$/;
       if (known.test(path)) {
         window.location.replace(
           window.location.origin +
@@ -23,6 +23,12 @@
       window.location.replace(
         window.location.origin + '/html/partner-requirements.html' + search + hash
       );
+      return;
+    }*/
+    var known = /^\/(home|research|technology|assurance|human-excellence|learning|world-models|scientific-discovery|decision-systems|faq|contact-us|legal|intellitecture|emerging-technology)\/?$/;
+    if (known.test(path)) {
+      try { sessionStorage.setItem('redirectPath', path + search + hash); } catch (e) {}
+      window.location.replace('/');
       return;
     }
     })();

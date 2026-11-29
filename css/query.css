@@ -131,9 +131,9 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
 .less-info-box {
   max-width:900px; margin:1.5rem auto; padding:1rem 1.5rem;
-  background:var(--line); border:1px solid var(--charcoal);
-  border-left:4px solid var(--gold); border-radius:8px;
-  color:var(--text); display:flex; align-items:center;
+  background:var(--line); border:1px solid var(--c1);
+  border-left:4px solid var(--c2); border-radius:8px;
+  color:var(--ink); display:flex; align-items:center;
   justify-content:center; gap:1rem; flex-wrap:wrap;
 }
 .less-info-box p {
@@ -169,4 +169,37 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   width: 0;
   z-index: -1;
   pointer-events: none; /* Prevents humans from tabbing into it */
+}
+
+#partnerFormError {
+  display: none; 
+  color: #d93025; 
+  margin-bottom: 15px; 
+  font-weight: bold; 
+  padding: 10px; 
+  background: #fce8e6; 
+  border-radius: 6px;
+}
+
+#partnerThankYou {
+  display: none; 
+  text-align: center; 
+  padding: 60px 20px; 
+  background: #fff; 
+  border-radius: 12px; 
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+  margin-top: 20px;
+}
+
+#partnerThankYou h2 {
+  margin-top: 0; 
+  color: #333; 
+  font-size: 28px;
+}
+
+#partnerThankYou p {
+  color: #555; 
+  font-size: 16px; 
+  max-width: 500px; 
+  margin: 10px auto;
 }

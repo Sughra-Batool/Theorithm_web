@@ -39,17 +39,13 @@ document.addEventListener('DOMContentLoaded', function () {
         /* ------------------------------------------------------------------
            2. RESTORE PATH FROM 404 REDIRECT AND SCROLL TO SECTION
            ------------------------------------------------------------------ */
-        /*var redirectPath = safeStorage('get', 'redirectPath');
-        if (redirectPath) {
-          replacePath(redirectPath);
-          safeStorage('remove', 'redirectPath');
-        }*/
-
         var urlToSectionMap = {
           '/home': 'thrm-roadmap',
           '/research': 'thrm-research',
           '/technology': 'thrm-tech',
+          '/intellitecture': 'thrm-intel',
           '/assurance': 'thrm-assurance',
+          '/emerging-technology': 'thrm-emerging',
           '/human-excellence': 'thrm-human',
           '/learning': 'thrm-p01',
           '/world-models': 'thrm-p02',
@@ -57,21 +53,82 @@ document.addEventListener('DOMContentLoaded', function () {
           '/decision-systems': 'thrm-p04',
           '/faq': 'thrm-faq',
           '/contact-us': 'thrm-contact',
-          '/legal': 'thrm-legal',
-          '/intellitecture': 'thrm-intel',
-          '/emerging-technology': 'thrm-emerging'
+          '/legal': 'thrm-legal'
         };
 
-        var currentPath = window.location.pathname;
-        if (urlToSectionMap[currentPath]) {
-          var initialTarget = document.getElementById(urlToSectionMap[currentPath]);
-          if (initialTarget) {
+        function openLegalIfRequested() {
+          var toggle = document.querySelector('.thrm-legal__master-toggle');
+          if (toggle) { toggle.setAttribute('aria-expanded', 'true'); }
+        }
+
+        function applyRoute(pathOnly) {
+          if (!pathOnly || !urlToSectionMap[pathOnly]) { return; }
+
+          var target = document.getElementById(urlToSectionMap[pathOnly]);
+          if (target) {
             window.setTimeout(function () {
-              initialTarget.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+              target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
             }, 100);
+          }
+
+          if (pathOnly === '/contact-us') {
+            // openOverlay is a hoisted declaration, but the `overlay` var it
+            // reads is only assigned in §6 — which runs later in this same
+            // DOMContentLoaded callback. Defer the call until after §6 has run.
+            window.setTimeout(function () { openOverlay(null); }, 150);
+          } else if (pathOnly === '/legal') {
+            // Privacy policy lives inside a collapsed accordion; expand it so
+            // the visitor actually sees the policy, not just the toggle.
+            openLegalIfRequested();
           }
         }
 
+        // (a) 404 → sessionStorage → restore clean URL + route
+        var redirectPath = safeStorage('get', 'redirectPath');
+        if (redirectPath) {
+          safeStorage('remove', 'redirectPath');
+          replacePath(redirectPath);
+          var redirectPathOnly = redirectPath.split('?')[0].split('#')[0];
+          applyRoute(redirectPathOnly);
+        }
+
+        // (b) ?open=contact from cross-page links (query form → contact overlay)
+        var openParam = '';
+        try { openParam = new URLSearchParams(window.location.search).get('open') || ''; }
+        catch (err) { /* URLSearchParams unsupported: ignore */ }
+        if (openParam === 'contact') {
+          window.setTimeout(function () { openOverlay(null); }, 150);
+          try {
+            window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+          } catch (err) { /* ignore */ }
+        }
+
+        // (c) Direct hit on a clean path (no 404 hop) — preserves the original
+        //     behaviour of scrolling to a section on first load.
+        var currentPath = window.location.pathname;
+        if (urlToSectionMap[currentPath]) {
+          applyRoute(currentPath);
+        }
+
+        // (d) Deep-link to #thrm-legal via hash — expand the legal accordion so
+        //     the privacy policy is visible on arrival.
+        if (window.location.hash === '#thrm-legal') { openLegalIfRequested(); }
+        window.addEventListener('hashchange', function () {
+          if (window.location.hash === '#thrm-legal') { openLegalIfRequested(); }
+        });
+
+          /* ------------------------------------------------------------------
+           2a. CROSS PAGE LINKS
+           ------------------------------------------------------------------ */
+        // Honour ?open=contact from cross-page links (e.g. the query form)
+        (function handleOpenParam() {
+          var params = new URLSearchParams(window.location.search);
+          if (params.get('open') !== 'contact') { return; }
+          window.setTimeout(function () { openOverlay(null); }, 150);
+          try {
+            window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+          } catch (err) { /* ignore */ }
+        })();
         /* ------------------------------------------------------------------
            3. CORE SITE ANIMATIONS AND INTERACTIONS
            ------------------------------------------------------------------ */
@@ -370,22 +427,61 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (contactForm) {
-          contactForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            // The form uses novalidate, so validation is handled here
-            if (!contactForm.checkValidity()) {
-              if (formStatus) {
-                formStatus.textContent = 'Please complete every field with valid details before submitting.';
-                formStatus.hidden = false;
-              }
-              contactForm.reportValidity();
-              return;
+          contactForm.addEventListener('submit', async function(e) {
+            e.preventDefault(); // Prevent default page reload
+            
+            const submitBtn = contactForm.querySelector('button[type="submit"]');
+            const originalText = submitBtn ? submitBtn.textContent : "Submit";
+            
+            if (submitBtn) {
+              submitBtn.textContent = 'Sending...';
+              submitBtn.disabled = true;
             }
-            if (formStatus) { formStatus.hidden = true; }
+            
+            // Hide any previous error messages
+            if (formStatus) { 
+              formStatus.hidden = true; 
+              formStatus.textContent = ''; 
+            }
+
+            try {
+              const response = await fetch(contactForm.action, {
+                method: 'POST',
+                body: new FormData(contactForm)
+              });
+              
+              const result = await response.json();
+              
+              if (response.ok && result.success) {
+                // 1. Show the existing Thank You section
+                if (formSection) { formSection.hidden = true; }
+                if (thankYouSection) { thankYouSection.hidden = false; }
+                
+                // 2. Clear form and reset Turnstile
+                contactForm.reset(); 
+                if (window.turnstile) window.turnstile.reset(); 
+                
+              } else {
+                // Throw error to be caught below
+                throw new Error(result.error || "Submission failed.");
+              }
+            } catch (err) {
+              // Show error inline instead of using alert()
+              if (formStatus) {
+                formStatus.hidden = false;
+                formStatus.textContent = "Error: " + err.message;
+                formStatus.style.color = "#d93025"; // Standard error red
+              } else {
+                alert("A network error occurred: " + err.message);
+              }
+            } finally {
+              if (submitBtn) {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+              }
+            }
           });
         }
-
         /* ------------------------------------------------------------------
            7. SECTION LINKS (clean-URL paths with anchor fallback)
            ------------------------------------------------------------------ */
@@ -442,4 +538,11 @@ document.addEventListener('DOMContentLoaded', function () {
             toggle.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
           });
         });
-      });
+      
+      
+      
+      
+      
+      
+        
+});

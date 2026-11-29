@@ -197,15 +197,15 @@
 
     <div class="divider"></div>
     <!-- ADD THIS -->
-      <div class="cf-turnstile"
-           data-sitekey="0x4AAAAAAGWxY0pAYVfu6Yqd"
-           data-action="contact_form"
-           data-callback="onContactTurnstileSuccess"
-           data-error-callback="onContactTurnstileError"
-           data-expired-callback="onContactTurnstileExpired"
-           data-refresh-expired="auto"
-           data-retry="auto"
-           data-size="flexible"></div>
+    <div class="cf-turnstile"
+          data-sitekey="0x4AAAAAAGWxY0pAYVfu6Yqd"
+          data-action="contact_form"
+          data-refresh-expired="auto"
+          data-retry="auto"
+          data-size="flexible">
+    </div>
+    
+    <div id="partnerFormError"></div>
     <div class="actions">
       <button type="reset" class="secondary">Clear form</button>
       <button type="submit" class="primary">Submit requirements</button>
@@ -219,6 +219,12 @@
     <a href="../index.html?open=contact" class="contact-us-btn">CONTACT THEORITHM</a>
   </div>
   </form>
+      <!-- Thank You Screen -->
+    <div id="partnerThankYou">
+      <svg style="width: 60px; height: 60px; color: #34a853; margin-bottom: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      <h2>Thank You!</h2>
+      <p>Your partner requirements have been submitted successfully. We will review your submission and get back to you shortly.</p>
+    </div>
   </main>
 </div>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

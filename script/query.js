@@ -45,15 +45,21 @@
 
   f.addEventListener('input',update);
   f.addEventListener('change',update);
-  f.addEventListener('reset',function(){setTimeout(function(){renderFiles();update();},0);});
-
+  f.addEventListener('reset', function () {
+  setTimeout(function () {
+    renderFiles();
+    update();
+    if (window.turnstile) { window.turnstile.reset(); }
+  }, 0);
+});
   // Submit Handler
+    // Submit Handler
   f.addEventListener('submit', async function(e) {
     e.preventDefault(); // Prevent default page reload
     
     // Honeypot check
     if(hp && hp.value.trim() !== ''){
-      hp.value = ''; // Reset trap
+      hp.value = ''; 
       return false;
     }
 
@@ -61,6 +67,10 @@
     const originalText = submitBtn.textContent;
     submitBtn.textContent = 'Submitting...';
     submitBtn.disabled = true;
+
+    // Hide any previous errors
+    const errorDiv = document.getElementById('partnerFormError');
+    if (errorDiv) { errorDiv.style.display = 'none'; }
 
     try {
       const response = await fetch(f.action, {
@@ -71,15 +81,30 @@
       const result = await response.json();
       
       if (response.ok && result.success) {
-        alert("Thank you! Your form has been submitted successfully.");
-        f.reset(); // Clear the form
-        if (window.turnstile) window.turnstile.reset(); // Reset Turnstile
-        update(); // Update progress bar
+        // 1. Hide the form and the progress bar
+        f.style.display = 'none';
+        const rail = document.querySelector('.rail');
+        if (rail) rail.style.display = 'none';
+        
+        // 2. Show the Thank You screen
+        const thankYou = document.getElementById('partnerThankYou');
+        if (thankYou) {
+          thankYou.style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
       } else {
-        alert("Error: " + (result.error || "Submission failed."));
+        // Show error inline
+        throw new Error(result.error || "Submission failed.");
       }
     } catch (err) {
-      alert("A network error occurred. Please try again.");
+      if (errorDiv) {
+        errorDiv.textContent = "Error: " + err.message;
+        errorDiv.style.display = 'block';
+        errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        alert("A network error occurred: " + err.message);
+      }
     } finally {
       submitBtn.textContent = originalText;
       submitBtn.disabled = false;
