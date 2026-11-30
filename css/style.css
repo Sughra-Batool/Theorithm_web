@@ -2100,7 +2100,7 @@ body{
     font-family: "Michroma", sans-serif;
     font-size: calc(var(--logo-tile) * .205 + 2px);
     font-style: normal;
-    font-weight: 400;
+    font-weight: bold;
     letter-spacing: .012931em;
     line-height: 1;
     white-space: nowrap;
