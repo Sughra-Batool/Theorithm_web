@@ -37,11 +37,258 @@
 html{scroll-behavior:smooth}
 body{background:#fff;color:#1a1a1a;font:16px/1.55 var(--body)}
 
+/* ==========================================================================
+   HEADER  (added per instruction)
+   ========================================================================== */
+.thrm-header{
+  position:relative;
+  z-index:100;
+  width:100%;
+  background:#FFFFFF;
+  border-bottom:1px solid #E5E7EB;
+}
+.thrm-header__inner{
+  max-width:1240px;
+  margin:0 auto;
+  padding:0 20px;
+  height:68px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+@media (min-width:768px){
+  .thrm-header__inner{ padding:0 40px; }
+}
+.thrm-header__logo{
+  font-family:'Michroma','Roboto',sans-serif;
+  font-weight:700;
+  font-size:16px;
+  letter-spacing:0.01em;
+  color:#111111;
+  text-decoration:none;
+  line-height:1;
+  white-space:nowrap;
+  transition:opacity 0.2s ease;
+}
+.thrm-header__logo:hover{ opacity:0.7; }
+.thrm-header__logo:focus-visible{ outline:2px solid #303030; outline-offset:4px; border-radius:4px; }
+.thrm-header__menu{
+  display:none;
+  align-items:center;
+  gap:4px;
+  list-style:none;
+  margin:0;
+  padding:0;
+}
+@media (min-width:900px){
+  .thrm-header__menu{ display:flex; }
+  
+}
+.thrm-header__menu a{
+  display:inline-block;
+  padding:9px 16px;
+  font-family:'Roboto',sans-serif;
+  font-size:12px;
+  font-weight:500;
+  color:#4B5563;
+  text-decoration:none;
+  border-radius:8px;
+  transition:color 0.2s ease, background-color 0.2s ease;
+}
+.thrm-header__menu a:hover,
+.thrm-header__menu a:focus-visible{
+  color:#111111;
+  background:#F3F4F6;
+}
+.thrm-header__menu a:focus-visible{ outline:2px solid #303030; outline-offset:2px; }
+
+/* three-dot toggle */
+.thrm-header__toggle{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:3px;
+  width:42px;
+  height:42px;
+  padding:0;
+  border:1px solid #E5E7EB;
+  border-radius:10px;
+  background:#FFFFFF;
+  cursor:pointer;
+  transition:background-color 0.2s ease, border-color 0.2s ease;
+}
+.thrm-header__toggle:hover,
+.thrm-header__toggle:focus-visible{
+  background:#F9FAFB;
+  border-color:#C7CBD1;
+}
+.thrm-header__toggle:focus-visible{ outline:2px solid #303030; outline-offset:3px; }
+@media (min-width:900px){
+  .thrm-header__toggle{ display:none; }
+}
+.thrm-header__toggle .thrm-header__dot{
+  display:block;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:#111111;
+  transition:transform 0.25s ease, width 0.25s ease, height 0.25s ease, border-radius 0.25s ease, opacity 0.2s ease;
+}
+.thrm-header__toggle[aria-expanded="true"] .thrm-header__dot{
+  width:16px;
+  height:2px;
+  border-radius:1px;
+}
+.thrm-header__toggle[aria-expanded="true"] .thrm-header__dot:nth-child(1){
+  transform:translateY(7px) rotate(45deg);
+}
+.thrm-header__toggle[aria-expanded="true"] .thrm-header__dot:nth-child(2){
+  opacity:0;
+}
+.thrm-header__toggle[aria-expanded="true"] .thrm-header__dot:nth-child(3){
+  transform:translateY(-7px) rotate(-45deg);
+}
+
+/* mobile panel */
+.thrm-header__mobile{
+  display:none;
+  border-top:1px solid #E5E7EB;
+  background:#FFFFFF;
+  padding:8px 20px 16px;
+}
+.thrm-header__mobile.is-open{
+  display:block;
+  animation:thrm-header-slide 0.25s ease both;
+}
+@keyframes thrm-header-slide{
+  from{ opacity:0; transform:translateY(-6px); }
+  to{ opacity:1; transform:none; }
+}
+.thrm-header__mobile ul{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:2px;
+}
+.thrm-header__mobile a{
+  display:block;
+  padding:12px 12px;
+  font-family:'Roboto',sans-serif;
+  font-size:15px;
+  font-weight:500;
+  color:#111111;
+  text-decoration:none;
+  border-radius:8px;
+  transition:background-color 0.2s ease;
+}
+.thrm-header__mobile a:hover,
+.thrm-header__mobile a:focus-visible{
+  background:#F3F4F6;
+}
+.thrm-header__mobile a:focus-visible{ outline:2px solid #303030; outline-offset:2px; }
+@media (min-width:900px){
+  .thrm-header__mobile{ display:none !important; }
+}
+.logo-shell {
+    --tile: var(--logo-tile);
+    position: relative;
+    flex: 0 0 var(--tile);
+    width: var(--tile);
+    height: var(--tile);
+    display: block;
+    padding: 0;
+    background: #FFFFFF;
+    border: 1px solid #E5E7E7;
+    transform-style: preserve-3d;
+    animation: float-logo 3.6s ease-in-out infinite;
+  }
+  .emblem {
+    position: absolute;
+    z-index: 1;
+    top: 10.5%;
+    left: 10.5%;
+    display: block;
+    width: 79%;
+    height: 79%;
+    overflow: visible;
+    animation: logo-flicker 5.2s linear infinite;
+  }
+  .wordmark {
+    flex: 0 1 auto;
+    color: #000000;
+    font-family: "Michroma", sans-serif;
+    font-size: calc(var(--logo-tile) * .205 + 2px);
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: .012931em;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: none;
+    transform: none;
+  }
+  @keyframes float-logo {
+    0%, 100% {
+      transform: perspective(1100px) rotateX(1deg) rotateY(-1.35deg) translate3d(0, -4px, 0);
+    }
+    50% {
+      transform: perspective(1100px) rotateX(-.8deg) rotateY(1.1deg) translate3d(0, 4px, 0);
+    }
+  }
+  @keyframes logo-flicker {
+    0%, 95%, 96%, 98%, 100% { opacity: 1; }
+    95.2% { opacity: .68; }
+    95.45% { opacity: 1; }
+    96.4% { opacity: .84; }
+    96.65% { opacity: 1; }
+    97.1% { opacity: .93; }
+    97.3% { opacity: 1; }
+  }
+
+/* External container: scales the whole lockup proportionally via --logo-tile.
+   The wordmark size (.205 of the tile) and emblem geometry stay governed by the logo's own rules. */
+.thrm-header__logo--lockup{
+  --logo-tile:52px;
+  display:flex;
+  align-items:center;
+  flex:0 0 auto;
+  gap:calc(var(--logo-tile) * .333);
+  perspective:1400px;
+  color:#000000;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+}
+.thrm-header__logo--lockup:hover{ opacity:1; }
+@media (min-width:900px){ .thrm-header__logo--lockup{ --logo-tile:64px; } }
+
+/* Header height gives the lockup room; spacing only, nothing inside the logo changes */
+.thrm-header__inner{ height:72px; }
+@media (min-width:900px){ .thrm-header__inner{ height:88px; } }
+.thrm section[id],
+.thrm-research{ scroll-margin-top:96px; }
+
+/* Same reduced-motion behavior the logo file defines, scoped to the logo only */
+@media (prefers-reduced-motion: reduce){
+  .thrm-header__logo--lockup, .thrm-header__logo--lockup *,
+  .thrm-header__logo--lockup *::before, .thrm-header__logo--lockup *::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+  }
+}
+
 /* Hero */
-.hero{background:var(--ink);color:#fff;padding:4.2rem 1.5rem 3.6rem}
+.hero{background:var(--ink);color:#fff;padding:2rem 1.5rem 2rem;max-width:1120px;margin:0 auto;}
 .hero-in{max-width:1120px;margin:0 auto}
-.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,4.2vw,2.6rem);line-height:1.25;letter-spacing:0;max-width:20ch}
-.hero p{color:#c9cccc;max-width:54ch;margin-top:1.2rem;font-size:1.05rem}
+.hero h1{
+  font-family:var(--display);
+  font-weight:400;
+  font-size:clamp(1.6rem,4.2vw,2.6rem);
+  line-height:1.25;
+  letter-spacing:0;
+  }
+.hero p{color:#c9cccc;margin-top:1.2rem;font-size:1.05rem}
 .hero .meta{color:#8d9090;font-size:.86rem;margin-top:1.8rem}
 
 /* Layout + sticky progress rail */
@@ -142,8 +389,8 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .less-info-box .contact-us-btn {
   display:inline-flex; align-items:center; justify-content:center;
   padding:.55rem 1.25rem; background:var(--ink); color:var(--line);
-  border:none; border-radius:100px; font-weight:700; font-size:.85rem;
-  cursor:pointer;
+  border:none; border-radius:100px; font-family: var(--display); font-weight:600; font-size:.65rem;
+  cursor:pointer; text-decoration: none;
   transition:background-color .2s ease,transform .1s ease;
   white-space:nowrap;
 }

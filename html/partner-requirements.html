@@ -15,6 +15,13 @@
 <link rel="canonical" href="https://www.theorithm.com/partner">
 <script src="../script/query.js" defer></script>
 <link rel="stylesheet" href="../css/query.css">
+
+<!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon_io/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon_io/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../favicon_io/android-chrome-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../favicon_io/android-chrome-512x512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../favicon_io/apple-touch-icon.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -59,14 +66,45 @@
 </script>
 </head>
 <body>
+  <header class="thrm-header" role="banner">
+      <div class="thrm-header__inner">
+        <a href="#" data-path="/home" class="thrm-header__logo thrm-header__logo--lockup" aria-label="Theorithm, home">
+        <div class="logo-shell">
+          <img src="../images/theorithm-logo.png" class="emblem" alt="Theorithm logo">
+        </div>
+        <div class="wordmark" aria-label="Theorithm">Theorithm</div>
+        </a>
+        <nav class="thrm-header__nav" aria-label="Main navigation">
+          <ul class="thrm-header__menu">
+            <li><a href="#thrm-research" data-path="/research">Research</a></li>
+            <li><a href="#thrm-tech" data-path="/technology">Technology</a></li>
+            <li><a href="#thrm-assurance" data-path="/assurance">Assurance</a></li>
+            <li><a href="#thrm-human" data-path="/human-excellence">Human Excellence</a></li>
+          </ul>
+        </nav>
+        <button class="thrm-header__toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="thrm-header-mobile">
+          <span class="thrm-header__dot"></span>
+          <span class="thrm-header__dot"></span>
+          <span class="thrm-header__dot"></span>
+        </button>
+      </div>
+      <div class="thrm-header__mobile" id="thrm-header-mobile">
+        <ul>
+          <li><a href="#thrm-research" data-path="/research">Research</a></li>
+          <li><a href="#thrm-tech" data-path="/technology">Technology</a></li>
+          <li><a href="#thrm-assurance" data-path="/assurance">Assurance</a></li>
+          <li><a href="#thrm-human" data-path="/human-excellence">Human Excellence</a></li>
+        </ul>
+      </div>
+    </header>
 
-<header class="hero">
+
+<div class="hero">
   <div class="hero-in">
-    <h1>Theorithm partner requirements</h1>
     <p>Share your operational challenge and constraints — we use this to align research and validation efforts.</p>
     <p class="meta">11 questions, a document upload and a short declaration. About 10 minutes.</p>
   </div>
-</header>
+</div>
 
 <div class="layout">
   <aside class="rail" aria-label="Form progress">
