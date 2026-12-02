@@ -281,6 +281,7 @@ body{background:#fff;color:#1a1a1a;font:16px/1.55 var(--body)}
 /* Hero */
 .hero{background:var(--ink);color:#fff;padding:2rem 1.5rem 2rem;max-width:1120px;margin:0 auto;}
 .hero-in{max-width:1120px;margin:0 auto}
+.hero-heading {font-family: var(--display);}
 .hero h1{
   font-family:var(--display);
   font-weight:400;
